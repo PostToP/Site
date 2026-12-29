@@ -1,23 +1,20 @@
 FROM node:24-alpine AS base
 
+FROM base AS pnpm
+COPY --from=ghcr.io/pnpm/pnpm:12.29.0-alpine /opt/pnpm /opt/pnpm
+RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
+
 # Install dependencies only when needed
-FROM base AS deps
+FROM pnpm AS deps
 # Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
-# Install dependencies based on the preferred package manager
-COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* ./
-RUN \
-  if [ -f yarn.lock ]; then yarn --frozen-lockfile; \
-  elif [ -f package-lock.json ]; then npm ci; \
-  elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm i --frozen-lockfile; \
-  else echo "Lockfile not found." && exit 1; \
-  fi
-
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
 
 # Rebuild the source code only when needed
-FROM base AS builder
+FROM pnpm AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -28,15 +25,12 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED 1
 ENV STATIC_PATH /app/static
 
-RUN \
-  if [ -f yarn.lock ]; then yarn run build; \
-  elif [ -f package-lock.json ]; then npm run build; \
-  elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm run build; \
-  else echo "Lockfile not found." && exit 1; \
-  fi
+RUN pnpm run build
 
 # Production image, copy all the files and run next
-FROM base AS runner
+# Alpine's own nodejs package is far smaller than node:24-alpine; 3.24 ships the Node 24 the build stages use
+FROM alpine:3.24 AS runner
+RUN apk add --no-cache nodejs
 WORKDIR /app
 
 ENV NODE_ENV production
