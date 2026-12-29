@@ -1,40 +1,41 @@
-import {forwardRef, useState} from "react";
+import {forwardRef, useMemo, useState} from "react";
 import UserBackend from "@/utils/Backend/UserBackend";
+import {buildDateRange, convertDateRangeToFilters, type RangeId} from "@/utils/DateRange";
 import ArtistCard from "../Card/ArtistCard";
 import InfiniteList from "../List/InfiniteList";
-import DateSelector, {type DateRange} from "../Misc/DateSelector";
+import DateSelector from "../Misc/DateSelector";
 import Modal from "../Misc/Modal";
 
 interface TopArtistModalProps {
     userId: string;
-    initialDateRange?: DateRange | null;
+    initialRangeId: RangeId;
 }
 
 function convertToTopArtistItem({item}: {item: any}) {
     return <ArtistCard artist={item} />;
 }
 
-const TopArtistModal = forwardRef<any, TopArtistModalProps>(({userId, initialDateRange}, ref) => {
-    const [dateRange, setDateRange] = useState<DateRange | null>(initialDateRange || null);
+const TopArtistModal = forwardRef<any, TopArtistModalProps>(({userId, initialRangeId}, ref) => {
+    const [rangeId, setRangeId] = useState<RangeId>(initialRangeId);
+    const dateRange = useMemo(() => buildDateRange(rangeId), [rangeId]);
 
     return (
         <Modal ref={ref}>
-            <div className="p-6 border-b border-gray-200">
-                <h2 className="text-2xl font-semibold">Top Artists</h2>
-                <p className="text-sm text-gray-500 mt-1">Discover your most listened artists</p>
+            <div className="border-b border-border p-5 sm:p-6">
+                <h2 className="text-2xl font-semibold tracking-[-0.03em]">Top Artists</h2>
+                <p className="mt-1.5 text-[13px] text-text-secondary">Discover your most listened artists</p>
             </div>
 
-            <div className="p-6 border-b border-gray-200 bg-surface-secondary">
-                <DateSelector onDateChange={setDateRange} />
+            <div className="border-b border-border px-4 py-4 sm:px-6">
+                <DateSelector value={rangeId} onChange={setRangeId} />
             </div>
 
-            <div className="flex-1 overflow-y-auto p-6">
+            <div className="flex-1 overflow-y-auto px-4 py-3">
                 <InfiniteList
-                    key={dateRange ? `${dateRange.startDate.getTime()}-${dateRange.endDate.getTime()}` : "no-date"}
+                    key={rangeId}
                     generator={async offset => {
                         const response = await UserBackend.getUserTopArtists(userId, {
-                            startDate: dateRange?.startDate.toISOString() ?? undefined,
-                            endDate: dateRange?.endDate.toISOString() ?? undefined,
+                            ...convertDateRangeToFilters(dateRange),
                             limit: 50,
                             offset,
                         });

@@ -1,4 +1,4 @@
-import {ComponentType, useEffect, useRef, useState} from "react";
+import {type ComponentType, useEffect, useRef, useState} from "react";
 
 export default function InfiniteList({
     generator,
@@ -47,14 +47,14 @@ export default function InfiniteList({
     }, [items.length, loading, scrollableParent]);
 
     return (
-        <pre>
-            <ul className="divide-y">
+        <div>
+            <ul>
                 {items.map((item, index) => (
                     <ElementContainer key={`item-${index}`} item={item} />
                 ))}
             </ul>
-            {loading && <div>Loading...</div>}
+            {loading && <p className="px-2 py-3 text-text-secondary">Loading…</p>}
             <div ref={observerTarget} style={{height: "1px"}} />
-        </pre>
+        </div>
     );
 }

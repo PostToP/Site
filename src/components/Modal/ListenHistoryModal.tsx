@@ -1,8 +1,7 @@
-import {forwardRef, useState} from "react";
+import {forwardRef} from "react";
 import UserBackend from "@/utils/Backend/UserBackend";
 import ListenedCard from "../Card/ListenedCard";
 import InfiniteList from "../List/InfiniteList";
-import DateSelector, {type DateRange} from "../Misc/DateSelector";
 import Modal from "../Misc/Modal";
 
 interface ListenHistoryModalProps {
@@ -12,12 +11,12 @@ interface ListenHistoryModalProps {
 const ListenHistoryModal = forwardRef<any, ListenHistoryModalProps>(({userId}, ref) => {
     return (
         <Modal ref={ref}>
-            <div className="p-6 border-b border-gray-200">
-                <h2 className="text-2xl font-semibold">Listen History</h2>
-                <p className="text-sm text-gray-500 mt-1">Browse your complete listening history</p>
+            <div className="border-b border-border p-5 sm:p-6">
+                <h2 className="text-2xl font-semibold tracking-[-0.03em]">Listen History</h2>
+                <p className="mt-1.5 text-[13px] text-text-secondary">Browse your complete listening history</p>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-6">
+            <div className="flex-1 overflow-y-auto px-5 py-3 sm:px-6">
                 <InfiniteList
                     key={"no-date"}
                     generator={async offset => {

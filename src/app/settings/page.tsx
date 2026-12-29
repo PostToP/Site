@@ -3,9 +3,10 @@
 import {useRouter} from "next/navigation";
 import {type FormEvent, useContext, useEffect, useState} from "react";
 import Card from "@/components/Card/Card";
-import DeleteConfirmationModal from "@/components/Modal/DeleteConfirmationModal";
+import DeleteAccountModal from "@/components/Modal/DeleteAccountModal";
 import {AuthContext} from "@/context/AuthContext";
 import UserBackend, {type UserProfile, type UserUpdatePayload} from "@/utils/Backend/UserBackend";
+import BadgeSection from "./BadgeSection";
 
 type FormState = {
     email: string;
@@ -14,6 +15,8 @@ type FormState = {
     currentPassword: string;
     newPassword: string;
 };
+
+const SECONDS_PER_HOUR = 3600;
 
 const emptyForm: FormState = {
     email: "",
@@ -33,6 +36,7 @@ export default function SettingsPage() {
     const [status, setStatus] = useState<"idle" | "saving" | "error" | "success">("idle");
     const [error, setError] = useState<string | null>(null);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [listenedHours, setListenedHours] = useState<number | null>(null);
 
     useEffect(() => {
         if (!loading && !user) {
@@ -60,7 +64,18 @@ export default function SettingsPage() {
             setProfileLoading(false);
         }
 
+        async function loadListenedHours() {
+            if (!user) return;
+            const statsResponse = await UserBackend.getUserStats(user.handle);
+            if (!statsResponse.ok) {
+                console.error("Failed to fetch listening time:", statsResponse.error);
+                return;
+            }
+            setListenedHours(Math.round(statsResponse.data.total_listens / SECONDS_PER_HOUR));
+        }
+
         loadProfile();
+        loadListenedHours();
     }, [user]);
 
     const handleChange = (field: keyof FormState, value: string) => {
@@ -121,109 +136,107 @@ export default function SettingsPage() {
     }
 
     return (
-        <div className="p-6">
-            <div className="mb-6 space-y-1">
-                <h1 className="text-3xl font-semibold">Settings</h1>
+        <div className="page-column pt-2">
+            <div className="mb-7 flex flex-col gap-1.5">
+                <h1 className="text-[40px] leading-tight font-semibold tracking-[-0.04em]">Settings</h1>
                 <p className="text-text-secondary">Update your account details and password.</p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-                <Card className="space-y-4">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+                <Card className="flex flex-col gap-4 px-[22px]">
                     <div>
-                        <h2 className="text-xl font-semibold">Account</h2>
-                        <p className="text-sm text-text-secondary">Public profile details visible to others.</p>
+                        <h2 className="text-[15px] font-semibold">Account</h2>
+                        <p className="text-[13px] text-text-secondary">Public profile details visible to others.</p>
                     </div>
 
                     {profileLoading ? (
                         <p className="text-text-secondary">Loading your profile...</p>
                     ) : (
-                        <div className="grid gap-4 md:grid-cols-2">
-                            <label className="flex flex-col gap-2 text-sm font-medium text-text-secondary">
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                            <label className="field-label flex flex-col gap-1.5">
                                 Display name
                                 <input
                                     type="text"
                                     value={form.displayName}
                                     onChange={event => handleChange("displayName", event.target.value)}
-                                    className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-base text-text-primary focus:outline-none focus:ring-2 focus:ring-accent-primary"
-                                    placeholder="What should we call you?"
+                                    className="field-input"
                                 />
                             </label>
 
-                            <label className="flex flex-col gap-2 text-sm font-medium text-text-secondary">
+                            <label className="field-label flex flex-col gap-1.5">
                                 Handle
                                 <input
                                     type="text"
                                     value={form.handle}
                                     onChange={event => handleChange("handle", event.target.value)}
-                                    className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-base text-text-primary focus:outline-none focus:ring-2 focus:ring-accent-primary"
-                                    placeholder="your-handle"
+                                    className="field-input"
                                 />
                                 {initialHandle && form.handle !== initialHandle && (
-                                    <span className="text-xs text-text-secondary">
+                                    <span className="field-hint font-normal">
                                         Changing your handle will also update your profile URL.
                                     </span>
                                 )}
                             </label>
 
-                            <label className="flex flex-col gap-2 text-sm font-medium text-text-secondary md:col-span-2">
+                            <label className="field-label flex flex-col gap-1.5 md:col-span-2">
                                 Email
                                 <input
                                     type="email"
                                     value={form.email}
                                     onChange={event => handleChange("email", event.target.value)}
-                                    className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-base text-text-primary focus:outline-none focus:ring-2 focus:ring-accent-primary"
-                                    placeholder="you@example.com"
+                                    className="field-input"
                                 />
                             </label>
                         </div>
                     )}
                 </Card>
 
-                <Card className="space-y-4">
+                <Card className="flex flex-col gap-4 px-[22px]">
                     <div>
-                        <h2 className="text-xl font-semibold">Password</h2>
-                        <p className="text-sm text-text-secondary">Update only if you want a new password.</p>
+                        <h2 className="text-[15px] font-semibold">Password</h2>
+                        <p className="text-[13px] text-text-secondary">Update only if you want a new password.</p>
                     </div>
 
-                    <div className="grid gap-4 md:grid-cols-2">
-                        <label className="flex flex-col gap-2 text-sm font-medium text-text-secondary">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <label className="field-label flex flex-col gap-1.5">
                             Current password
                             <input
                                 type="password"
                                 value={form.currentPassword}
                                 onChange={event => handleChange("currentPassword", event.target.value)}
-                                className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-base text-text-primary focus:outline-none focus:ring-2 focus:ring-accent-primary"
-                                placeholder="••••••••"
+                                className="field-input"
                                 autoComplete="current-password"
                             />
                         </label>
 
-                        <label className="flex flex-col gap-2 text-sm font-medium text-text-secondary">
+                        <label className="field-label flex flex-col gap-1.5">
                             New password
                             <input
                                 type="password"
                                 value={form.newPassword}
                                 onChange={event => handleChange("newPassword", event.target.value)}
-                                className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-base text-text-primary focus:outline-none focus:ring-2 focus:ring-accent-primary"
-                                placeholder="••••••••"
+                                className="field-input"
                                 autoComplete="new-password"
                             />
                         </label>
                     </div>
 
-                    <p className="text-xs text-text-secondary">
-                        We only change your password when both fields are filled in.
-                    </p>
+                    <p className="field-hint">We only change your password when both fields are filled in.</p>
                 </Card>
 
-                {error && <p className="text-sm text-red-500">{error}</p>}
-                {status === "success" && <p className="text-sm text-green-600">Settings updated.</p>}
+                {error && (
+                    <p role="alert" className="text-sm text-danger-text">
+                        {error}
+                    </p>
+                )}
+                {status === "success" && (
+                    <p role="status" className="text-sm text-text-secondary">
+                        Settings updated.
+                    </p>
+                )}
 
-                <div className="flex items-center gap-3">
-                    <button
-                        type="submit"
-                        disabled={status === "saving" || profileLoading}
-                        className="rounded-lg bg-accent-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-60">
+                <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                    <button type="submit" disabled={status === "saving" || profileLoading} className="button-primary">
                         {status === "saving" ? "Saving..." : "Save changes"}
                     </button>
                     <button
@@ -234,24 +247,30 @@ export default function SettingsPage() {
                             setError(null);
                         }}
                         disabled={status === "saving" || profileLoading}
-                        className="rounded-lg border border-border bg-surface px-4 py-2 text-sm text-text-primary shadow-sm transition hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-60">
+                        className="button-secondary">
                         Reset
                     </button>
                     <button
                         type="button"
                         onClick={() => setIsDeleteModalOpen(true)}
-                        className="rounded-lg border border-red-600 bg-red-50 px-4 py-2 text-sm text-red-600 shadow-sm transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60">
+                        className="button-secondary ml-auto text-danger-text">
                         Delete account
                     </button>
                     {status === "saving" && <span className="text-sm text-text-secondary">Updating your profile…</span>}
                 </div>
             </form>
 
-            <DeleteConfirmationModal
-                isOpen={isDeleteModalOpen}
-                onClose={() => setIsDeleteModalOpen(false)}
-                onConfirm={handleDeleteAccount}
-            />
+            {user && <BadgeSection handle={user.handle} username={user.username} />}
+
+            {user && (
+                <DeleteAccountModal
+                    isOpen={isDeleteModalOpen}
+                    handle={user.handle}
+                    listenedHours={listenedHours}
+                    onClose={() => setIsDeleteModalOpen(false)}
+                    onConfirm={handleDeleteAccount}
+                />
+            )}
         </div>
     );
 }

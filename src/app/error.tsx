@@ -1,10 +1,15 @@
 "use client";
 
+import Link from "next/link";
+
 export default function ErrorPage() {
     return (
-        <main className="flex flex-col items-center justify-center h-screen">
-            <h1 className="text-4xl font-bold mb-4">Something went wrong.</h1>
-            <p className="text-lg">Please try refreshing the page or come back later.</p>
-        </main>
+        <div className="page-column flex flex-col items-start gap-1.5 pt-20">
+            <h1 className="text-[40px] leading-tight font-semibold tracking-[-0.04em]">Something went wrong</h1>
+            <p className="text-text-secondary">Try refreshing the page or come back later.</p>
+            <Link href="/" className="button-secondary mt-7">
+                Go to the home page
+            </Link>
+        </div>
     );
 }

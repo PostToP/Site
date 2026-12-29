@@ -1,7 +1,11 @@
 import type {Metadata} from "next";
+import {Sora} from "next/font/google";
+import Footer from "@/components/Layout/Footer";
 import Navbar from "@/components/Layout/Navbar";
 import AuthProvider from "@/provider/AuthProvider";
 import "../styles/globals.css";
+
+const sora = Sora({subsets: ["latin", "latin-ext"], variable: "--font-sora"});
 
 export const metadata: Metadata = {
     title: "PostToP",
@@ -14,11 +18,12 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en" className="min-h-screen">
-            <body className={"antialiased max-w-[1500px] mx-auto bg-background-primary text-text-primary w-full"}>
+        <html lang="en" className={sora.variable}>
+            <body className="min-h-svh bg-background font-sans text-text antialiased">
                 <AuthProvider>
                     <Navbar />
                     <main>{children}</main>
+                    <Footer />
                 </AuthProvider>
             </body>
         </html>

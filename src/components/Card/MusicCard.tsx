@@ -1,10 +1,11 @@
-import formatNER, {NERResult} from "@/utils/NER";
-import YoutubeThumbnail, {ThumbnailQuality} from "../Misc/YoutubeThumbnail";
+import formatNER, {type NERResult} from "@/utils/NER";
+import CoverSquare from "../Misc/CoverSquare";
 
 export interface ListenedMusic {
     yt_id: string;
     video_title: string;
     listen_count: string;
+    version_count: string;
     channel: Channel;
     NER: NERResult | null;
 }
@@ -12,30 +13,29 @@ export interface ListenedMusic {
 export interface Channel {
     yt_id: string;
     name: string;
-    profile_picture_url: string;
+    profile_picture_url: string | null;
 }
 
-export default function MusicCard({music, className}: {music: ListenedMusic; className?: string}) {
+export default function MusicCard({music}: {music: ListenedMusic}) {
     const {title, subtitle} = formatNER(music.NER, music.video_title, music.channel.name);
 
-    const ytUrl = `https://www.youtube.com/watch?v=${music.yt_id}`;
     return (
-        <div
-            className={`${className} w-full content-center overflow-hidden hover:bg-surface-secondary transition-[background-color,translate] duration-160 ease-out hover:translate-y-1 p-2`}>
-            <a href={ytUrl} target="_blank" rel="noopener noreferrer" className="h-full w-full">
-                <div className={"overflow-hidden grid grid-cols-[1fr_3fr_1fr] content-center gap-2"}>
-                    <div className={"relative aspect-square w-16 m-auto overflow-hidden rounded-lg shadow-2xl"}>
-                        <YoutubeThumbnail yt_id={music.yt_id} quality={ThumbnailQuality.STANDARD} />
-                    </div>
-                    <div className={"flex flex-col justify-center break-all"}>
-                        <h3 className={"line-clamp-1 font-medium"}>{title}</h3>
-                        <p className={"line-clamp-1 text-sm text-text-secondary"}>{subtitle}</p>
-                    </div>
-                    <div className={"text-text-secondary line-clamp-1 content-center"}>
-                        {music.listen_count} scrobbles
-                    </div>
+        <li>
+            <a
+                href={`https://www.youtube.com/watch?v=${music.yt_id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group/cover flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors duration-150 hover:bg-white/8">
+                <CoverSquare yt_id={music.yt_id} className="size-10 rounded-lg" />
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <b className="truncate leading-tight font-semibold">{title}</b>
+                    <span className="truncate text-[13px] text-text-secondary">{subtitle}</span>
+                </div>
+                <div className="flex flex-col items-end text-[13px] whitespace-nowrap text-text-secondary tabular-nums">
+                    <span>{Number(music.listen_count).toLocaleString()} plays</span>
+                    {Number(music.version_count) > 1 && <span className="text-xs">{music.version_count} versions</span>}
                 </div>
             </a>
-        </div>
+        </li>
     );
 }

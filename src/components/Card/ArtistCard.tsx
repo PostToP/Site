@@ -1,38 +1,33 @@
-import Image from "next/image";
+import ArtistAvatar from "../Misc/ArtistAvatar";
 
 export interface TopArtists {
     artist_id: string;
     artist_name: string;
-    artist_profile_picture_url: string;
+    artist_profile_picture_url: string | null;
     listen_count: string;
 }
 
+// YouTube's auto-generated artist channels end in " - Topic"
+export function formatArtistName(artistName: string) {
+    return artistName.replace(" - Topic", "");
+}
+
 export default function ArtistCard({artist}: {artist: TopArtists}) {
-    const ytURL = `https://www.youtube.com/channel/${artist.artist_id}`;
+    const name = formatArtistName(artist.artist_name);
+
     return (
-        <div
-            className={
-                "w-full content-center overflow-hidden hover:bg-surface-secondary transition-[background-color,translate] duration-160 ease-out hover:translate-y-1"
-            }>
-            <a href={ytURL} target="_blank" rel="noopener noreferrer" className="h-full w-full">
-                <div className={"overflow-hidden grid grid-cols-[1fr_3fr_1fr] content-center gap-2"}>
-                    <div className={"relative aspect-square w-16 m-auto overflow-hidden rounded-full shadow-2xl"}>
-                        <Image
-                            alt={"thumbnail"}
-                            src={artist.artist_profile_picture_url}
-                            fill
-                            className={"object-cover"}
-                            sizes="64px"
-                        />
-                    </div>
-                    <div className={"flex flex-col justify-center break-all"}>
-                        <h3 className={"line-clamp-1 font-medium"}>{artist.artist_name.replace(" - Topic", "")}</h3>
-                    </div>
-                    <div className={"text-text-secondary line-clamp-1 content-center"}>
-                        {artist.listen_count} scrobbles
-                    </div>
-                </div>
+        <li>
+            <a
+                href={`https://www.youtube.com/channel/${artist.artist_id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group/cover flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors duration-150 hover:bg-white/8">
+                <ArtistAvatar name={name} pictureUrl={artist.artist_profile_picture_url} sizePx={40} />
+                <b className="min-w-0 flex-1 truncate font-semibold">{name}</b>
+                <span className="text-[13px] whitespace-nowrap text-text-secondary tabular-nums">
+                    {Number(artist.listen_count).toLocaleString()} plays
+                </span>
             </a>
-        </div>
+        </li>
     );
 }

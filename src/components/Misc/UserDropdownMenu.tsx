@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {useContext, useEffect, useState} from "react";
 import {AuthContext} from "@/context/AuthContext";
+import {buildProfilePath} from "@/utils/links";
 
 export default function UserDropdownMenu() {
     const authContext = useContext(AuthContext);
@@ -12,7 +13,7 @@ export default function UserDropdownMenu() {
         {
             label: "Profile",
             icon: null,
-            href: `/user/${authContext.user?.handle}`,
+            href: buildProfilePath(authContext.user?.handle ?? ""),
         },
         {
             label: "Settings",
@@ -54,6 +55,9 @@ export default function UserDropdownMenu() {
         };
     }, [isOpen]);
 
+    // The session is read from storage after hydration; until then neither the menu nor the sign-up links show
+    if (authContext.loading) return null;
+
     return (
         <div>
             {authContext.user ? (
@@ -62,14 +66,14 @@ export default function UserDropdownMenu() {
                         <div>
                             <button
                                 type="button"
-                                className="inline-flex justify-center w-full items-center"
+                                className="inline-flex h-11 cursor-pointer items-center justify-center gap-1 rounded-xl px-2 font-medium hover:bg-white/5"
                                 id="options-menu"
                                 aria-expanded={isOpen}
                                 aria-haspopup="true"
                                 onClick={() => setIsOpen(!isOpen)}>
                                 <p>{authContext.user.username}</p>
                                 <svg
-                                    className="-mr-1 ml-2 h-5 w-5"
+                                    className="size-5 text-text-secondary"
                                     xmlns="http://www.w3.org/2000/svg"
                                     viewBox="0 0 20 20"
                                     fill="currentColor"
@@ -85,50 +89,55 @@ export default function UserDropdownMenu() {
                         </div>
 
                         {isOpen && (
-                            <div className="origin-top-right absolute right-0 mt-2 w-56 rounded-md shadow-lg bg-surface z-10">
+                            <div className="menu-enter absolute right-0 z-20 mt-2 w-56 rounded-2xl border border-border bg-surface p-1.5 shadow-[0_24px_60px_oklch(0_0_0/0.55)]">
                                 <div
-                                    className="py-1"
+                                    className="flex flex-col"
                                     role="menu"
                                     aria-orientation="vertical"
                                     aria-labelledby="options-menu"
                                     id="options-menu">
-                                    {dropdownElements.filter(i=>i !==null).map((element, index) =>
-                                        element.href ? (
-                                            <Link
-                                                key={`link-${index}`}
-                                                href={element.href}
-                                                className="block px-4 py-2 text-sm hover:bg-surface-secondary"
-                                                onClick={() => setIsOpen(false)}
-                                                role="menuitem">
-                                                {element.icon && <span className="mr-2">{element.icon}</span>}
-                                                {element.label}
-                                            </Link>
-                                        ) : (
-                                            <button
-                                                key={`button-${index}`}
-                                                type="button"
-                                                onClick={() => {
-                                                    element.onClick?.();
-                                                    setIsOpen(false);
-                                                }}
-                                                className="w-full text-left block px-4 py-2 text-sm hover:bg-surface-secondary"
-                                                role="menuitem">
-                                                {element.icon && <span className="mr-2">{element.icon}</span>}
-                                                {element.label}
-                                            </button>
-                                        ),
-                                    )}
+                                    {dropdownElements
+                                        .filter(i => i !== null)
+                                        .map((element, index) =>
+                                            element.href ? (
+                                                <Link
+                                                    key={`link-${index}`}
+                                                    href={element.href}
+                                                    className="block rounded-[10px] px-3 py-2.5 text-sm hover:bg-white/5"
+                                                    onClick={() => setIsOpen(false)}
+                                                    role="menuitem">
+                                                    {element.icon && <span className="mr-2">{element.icon}</span>}
+                                                    {element.label}
+                                                </Link>
+                                            ) : (
+                                                <button
+                                                    key={`button-${index}`}
+                                                    type="button"
+                                                    onClick={() => {
+                                                        element.onClick?.();
+                                                        setIsOpen(false);
+                                                    }}
+                                                    className="block w-full cursor-pointer rounded-[10px] px-3 py-2.5 text-left text-sm hover:bg-white/5"
+                                                    role="menuitem">
+                                                    {element.icon && <span className="mr-2">{element.icon}</span>}
+                                                    {element.label}
+                                                </button>
+                                            ),
+                                        )}
                                 </div>
                             </div>
                         )}
                     </div>
                 </div>
             ) : (
-                <>
-                    <Link className="mr-4" href="/auth">
-                        Login
+                <div className="flex items-center gap-6">
+                    <Link href="/auth?mode=login" className="hover:text-text-secondary">
+                        Log in
                     </Link>
-                </>
+                    <Link href="/auth" className="button-primary">
+                        Create account
+                    </Link>
+                </div>
             )}
         </div>
     );

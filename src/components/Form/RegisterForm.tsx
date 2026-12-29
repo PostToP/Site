@@ -7,9 +7,6 @@ export default function RegisterForm() {
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-    const inputClassName =
-        "w-full rounded-lg border border-border bg-surface-secondary px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary focus:border-accent-primary focus:outline-none";
-
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
         setErrorMessage(null);
@@ -34,73 +31,61 @@ export default function RegisterForm() {
     }
 
     return (
-        <form onSubmit={handleSubmit} method="post" className="space-y-4">
-            <div className="space-y-1.5">
-                <label
-                    htmlFor="register-username"
-                    className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+        <form onSubmit={handleSubmit} method="post" className="flex flex-col gap-5">
+            <div className="flex flex-col gap-1.5">
+                <label htmlFor="register-username" className="field-label">
                     Username
                 </label>
                 <input
                     id="register-username"
                     type="text"
                     name="username"
-                    placeholder="Choose a username"
                     autoComplete="username"
                     required
-                    className={inputClassName}
+                    className="field-input"
                 />
             </div>
 
-            <div className="space-y-1.5">
-                <label
-                    htmlFor="register-password"
-                    className="text-xs font-medium uppercase tracking-wide text-text-secondary">
-                    Password
-                </label>
-                <input
-                    id="register-password"
-                    type="password"
-                    name="password"
-                    placeholder="Create a password"
-                    autoComplete="new-password"
-                    required
-                    className={inputClassName}
-                />
-            </div>
-
-            <div className="space-y-1.5">
-                <label
-                    htmlFor="register-email"
-                    className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+            <div className="flex flex-col gap-1.5">
+                <label htmlFor="register-email" className="field-label">
                     Email
                 </label>
                 <input
                     id="register-email"
                     type="email"
                     name="email"
-                    placeholder="Enter your email"
                     autoComplete="email"
                     required
-                    className={inputClassName}
+                    className="field-input"
+                />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+                <label htmlFor="register-password" className="field-label">
+                    Password
+                </label>
+                <input
+                    id="register-password"
+                    type="password"
+                    name="password"
+                    autoComplete="new-password"
+                    required
+                    className="field-input"
                 />
             </div>
 
             {errorMessage ? (
-                <p className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+                <p role="alert" className="text-sm text-danger-text">
                     {errorMessage}
                 </p>
             ) : null}
             {successMessage ? (
-                <p className="rounded-lg border border-green-500/40 bg-green-500/10 px-3 py-2 text-sm text-green-300">
+                <p role="status" className="text-sm text-text-secondary">
                     {successMessage}
                 </p>
             ) : null}
 
-            <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full rounded-lg bg-accent-primary px-4 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60">
+            <button type="submit" disabled={isSubmitting} className="button-primary button-large mt-2 w-full">
                 {isSubmitting ? "Creating account..." : "Create account"}
             </button>
         </form>

@@ -6,9 +6,6 @@ export default function LoginForm() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-    const inputClassName =
-        "w-full rounded-lg border border-border bg-surface-secondary px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary focus:border-accent-primary focus:outline-none";
-
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
         setErrorMessage(null);
@@ -30,47 +27,42 @@ export default function LoginForm() {
     }
 
     return (
-        <form onSubmit={handleSubmit} method="post" className="space-y-4">
-            <div className="space-y-1.5">
-                <label htmlFor="login-username" className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+        <form onSubmit={handleSubmit} method="post" className="flex flex-col gap-5">
+            <div className="flex flex-col gap-1.5">
+                <label htmlFor="login-username" className="field-label">
                     Username
                 </label>
                 <input
                     id="login-username"
                     type="text"
                     name="username"
-                    placeholder="Enter your username"
                     autoComplete="username"
                     required
-                    className={inputClassName}
+                    className="field-input"
                 />
             </div>
 
-            <div className="space-y-1.5">
-                <label htmlFor="login-password" className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+            <div className="flex flex-col gap-1.5">
+                <label htmlFor="login-password" className="field-label">
                     Password
                 </label>
                 <input
                     id="login-password"
                     type="password"
                     name="password"
-                    placeholder="Enter your password"
                     autoComplete="current-password"
                     required
-                    className={inputClassName}
+                    className="field-input"
                 />
             </div>
 
             {errorMessage ? (
-                <p className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+                <p role="alert" className="text-sm text-danger-text">
                     {errorMessage}
                 </p>
             ) : null}
 
-            <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full rounded-lg bg-accent-primary px-4 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60">
+            <button type="submit" disabled={isSubmitting} className="button-primary button-large mt-2 w-full">
                 {isSubmitting ? "Signing in..." : "Sign in"}
             </button>
         </form>

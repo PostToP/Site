@@ -1,52 +1,53 @@
-import {useEffect, useRef, useState} from "react";
-import UserBackend from "@/utils/Backend/UserBackend";
-import Card from "../Card/Card";
+import {useRef} from "react";
+import type {ListenedMusic} from "../Card/ListenedCard";
 import ListenedCard from "../Card/ListenedCard";
+import SectionHeader from "../Misc/SectionHeader";
 import ListenHistoryModal from "../Modal/ListenHistoryModal";
 
-export default function ListenHistory({userId}: {userId: string}) {
-    const [musicList, setMusicList] = useState<any[]>([]);
+export default function ListenHistory({userId, recentPlays}: {userId: string; recentPlays: ListenedMusic[]}) {
     const modalRef = useRef<any>(null);
-
-    useEffect(() => {
-        async function fetchListenHistory() {
-            const response = await UserBackend.getListenHistory(userId, 5, 0);
-            if (response.ok) {
-                setMusicList(response.data);
-            } else {
-                console.error("Failed to fetch listen history:", response.error);
-            }
-        }
-        fetchListenHistory();
-    }, [userId]);
+    const columnLength = Math.ceil(recentPlays.length / 2);
 
     return (
-        <Card>
-            <h2 className="text-xl font-medium">Recent Tracks</h2>
-            <ul className="flex flex-col gap-2 mt-4 mb-4  divide-y">
-                {musicList.map((music, index) => (
-                    <ListenedCard key={`listened-music-${index}`} item={music} />
-                ))}
-            </ul>
-            <button
-                type="button"
-                className="text-text-secondary hover:underline cursor-pointer"
-                onClick={() => modalRef.current.open()}>
-                View more ➤
-            </button>
+        <section>
+            <SectionHeader title="Recent">
+                <button
+                    type="button"
+                    className="-my-3 cursor-pointer py-3 hover:text-text"
+                    onClick={() => modalRef.current.open()}>
+                    See all
+                </button>
+            </SectionHeader>
+            {recentPlays.length === 0 ? (
+                <p className="text-text-secondary">Nothing played yet.</p>
+            ) : (
+                <div className="glass grid grid-cols-1 gap-x-7 px-5 py-3 sm:grid-cols-2 sm:px-6">
+                    <ul>
+                        {recentPlays.slice(0, columnLength).map(music => (
+                            <ListenedCard
+                                key={music.listened_at}
+                                item={music}
+                                viewTransitionName={buildRecentPlayTransitionName(music)}
+                            />
+                        ))}
+                    </ul>
+                    <ul className="border-t border-border sm:border-0">
+                        {recentPlays.slice(columnLength).map(music => (
+                            <ListenedCard
+                                key={music.listened_at}
+                                item={music}
+                                viewTransitionName={buildRecentPlayTransitionName(music)}
+                            />
+                        ))}
+                    </ul>
+                </div>
+            )}
             <ListenHistoryModal ref={modalRef} userId={userId} />
-
-            {/* <InfiniteList generator={async (offset) => {
-            const response = await UserBackend.getListenHistory(userId, 50, offset);
-            if (response.ok) {
-                return response.data;
-            } else {
-                console.error("Failed to fetch listen history:", response.error);
-                return [];
-            }
-        }}
-            elementContainer={ListenedCard}
-        /> */}
-        </Card>
+        </section>
     );
+}
+
+// Each row keeps its own name, so a new play slides the others down instead of the list redrawing
+function buildRecentPlayTransitionName(music: ListenedMusic) {
+    return `recent-${music.yt_id}-${Date.parse(music.listened_at)}`;
 }

@@ -2,10 +2,124 @@
 @import "./colors.css";
 @import "./typography.css";
 
-
-
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+    --font-sans: var(--font-sora), system-ui, sans-serif;
 }
 
+@layer components {
+    .page-column {
+        @apply mx-auto w-[calc(100%-32px)] max-w-[880px];
+    }
+
+    .glass {
+        background: var(--color-glass);
+        border: 1px solid var(--color-glass-border);
+        border-radius: 22px;
+        backdrop-filter: blur(18px);
+    }
+
+    /* A now-playing surface that follows its own cover through --np-h */
+    .tint {
+        background:
+            radial-gradient(120% 140% at 0% 0% in oklab, oklch(0.42 0.1 var(--np-h)) 0%, transparent 60%),
+            linear-gradient(160deg in oklch, oklch(0.31 0.075 var(--np-h)), oklch(0.2 0.045 calc(var(--np-h) + 40)));
+    }
+
+    .marketing-glow {
+        background:
+            radial-gradient(50% 55% at 62% 10% in oklab, oklch(0.45 0.16 295 / 0.5), transparent 70%),
+            radial-gradient(35% 40% at 25% 0% in oklab, oklch(0.4 0.12 265 / 0.35), transparent 70%);
+    }
+
+    .tint-progress {
+        background: oklch(0.88 0.11 var(--np-h));
+    }
+
+    .button-primary {
+        @apply inline-flex h-[42px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-accent-primary px-[18px] font-semibold text-on-accent transition-transform duration-150 ease-out hover:brightness-110 active:scale-97 disabled:cursor-default disabled:opacity-60 disabled:active:scale-100;
+    }
+
+    .button-secondary {
+        @apply inline-flex h-[42px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white/10 px-[18px] font-medium text-text transition-transform duration-150 ease-out hover:bg-white/15 active:scale-97 disabled:cursor-default disabled:opacity-60 disabled:active:scale-100;
+    }
+
+    .button-large {
+        @apply h-12 px-[22px] text-base;
+    }
+
+    .field-input {
+        @apply h-11 w-full rounded-xl border border-border bg-black/30 px-3.5 text-text placeholder:text-text-secondary focus:outline-2 focus:outline-offset-1 focus:outline-accent-primary aria-invalid:border-danger;
+    }
+
+    .field-label {
+        @apply text-[13px] font-semibold;
+    }
+
+    .field-hint {
+        @apply text-xs text-text-secondary;
+    }
+
+    .menu-enter {
+        transform-origin: top right;
+        animation: menu-enter 150ms ease-out;
+    }
+
+    .page-enter {
+        animation: page-enter 200ms ease-out;
+    }
+
+    /* Matches the 600 ms --h transition, so the glow and the page colours arrive together */
+    .cover-sky-enter {
+        animation: fade-in 600ms ease-in-out;
+    }
+}
+
+@keyframes menu-enter {
+    from {
+        opacity: 0;
+        transform: scale(0.97);
+    }
+}
+
+/* Opacity only: a transform would make the page the containing block of the cover glow, dropping it below the navbar */
+@keyframes page-enter {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cover-sky-enter {
+        animation-duration: 1ms;
+    }
+
+    .page-enter {
+        animation: none;
+    }
+}
+
+/* Only the named parts (hero, bar, recent rows) animate; the rest of the page swaps at once */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+}
+
+/* The old track leaves before the new one arrives, so two titles never sit on top of each other */
+::view-transition-old(now-playing),
+::view-transition-old(now-playing-bar) {
+    animation-duration: 120ms;
+    animation-timing-function: ease-out;
+}
+
+::view-transition-new(now-playing),
+::view-transition-new(now-playing-bar) {
+    animation-duration: 200ms;
+    animation-delay: 80ms;
+    animation-timing-function: ease-out;
+}
